@@ -2,6 +2,20 @@
 
 Windows 本地图片创作工作台，连接用户自己的 ComfyUI。项目初始画风为 Krea2 Turbo + my1 柔光水彩厚涂；所有个人角色、样片、服装、主题和生成历史保存在本机。
 
+**本地优先 · 自由创作 · 可持续扩展**
+
+Windows 10/11 · [MIT 源码许可证](LICENSE) · [v0.3.1 发布版](https://github.com/971146276as-cmyk/Krea2-Share-Workbench/releases/tag/v0.3.1)
+
+**目标：让你的工作流从选角色、选样片、搭服装开始，而不必每次重写整套提示词。**
+
+## 画风与内置样片
+
+| my1 柔光水彩厚涂 | 苏格兰红火车 · 竖屏 | 威尼斯落日运河 · 横屏 |
+| :--: | :--: | :--: |
+| <img src="app/content/assets/style/my1.webp" width="220" alt="my1 画风示例"> | <img src="app/content/assets/samples-vertical/c_scotland.webp" width="220" alt="苏格兰红火车竖屏样片"> | <img src="app/content/assets/samples-horizontal/w_chalk_venice.webp" width="320" alt="威尼斯落日运河横屏样片"> |
+
+示例素材用于展示内置画风与样片卡，生成效果取决于设备、种子与具体设置。用户可替换自己的角色、服装和背景。
+
 ## 功能
 - 3 位默认角色、横竖屏各 30 张样片、32 套服装卡；支持自由角色、自定义卡片、编辑及换装。
 - Krea2 Turbo + 六层 LoRA 默认配方；参数可自行调整。
@@ -11,6 +25,8 @@ Windows 本地图片创作工作台，连接用户自己的 ComfyUI。项目初�
 - 专用 [my1 提示词 Skill](skills/krea2-my1-prompt/SKILL.md)，支持中文及中英混写。
 
 ## 安装和使用
+
+[下载 Windows 便携版与依赖安装包（Releases）](https://github.com/971146276as-cmyk/Krea2-Share-Workbench/releases/tag/v0.3.1)。直接解压完整 ZIP，模型权重依照原作者许可另行获得。
 1. 安装与你显卡匹配、支持 Krea2 的 ComfyUI 和 Node.js 20+。
 2. 阅读 [安装指南](安装指南.md) 与 [使用教程](docs/使用教程.md)，从原作者页面获取九个模型权重；已有权重可使用安装工具校验和复用。
 3. 双击“首次安装.cmd”，选择工作台或工作台 + 夜幕。按需要运行 Install-Nodes.cmd 安装指定版本自定义节点。

@@ -1,0 +1,14 @@
+{
+  "name": "krea2-share-nightfall",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "夜幕 · 本地作品画廊（Krea2 分享版可选插件）",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "version": "1.0.4402.50",
+  "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50",
+  "packageUrl": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4402.50/microsoft.web.webview2.1.0.4402.50.nupkg",
+  "sha256": "ce932a5fc2e49a050839434eec3d31f8ff0b7cb8e2ffcc79cb541b256f4b1f2b",
+  "distribution": "SDK .NET Framework x64 redistributables; license and notice included; installed WebView2 Runtime required."
+}

@@ -1,0 +1,25 @@
+# Local build, publish credentials and personal data must never be committed.
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.sqlite*
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.pem
+.env*
+user-data/
+preview-data/
+krea2-share-data/
+webview-profile*/
+browser-profile*/
+author-private/
+dist/
+
+# Generated native build output; official SDK is retrieved and verified by build.ps1.
+app/desktop/KreaDesktop.exe
+app/desktop/Microsoft.Web.WebView2.Core.dll
+app/desktop/Microsoft.Web.WebView2.WinForms.dll
+app/desktop/WebView2Loader.dll

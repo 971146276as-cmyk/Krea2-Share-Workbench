@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>夜幕 · 私人影院</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div id="home">
+    <header class="mast">
+      <div class="brand"><img src="/mark.svg" width="41" height="41" alt=""><div>夜幕<small>NIGHTFALL</small></div></div>
+      <nav id="tabs" aria-label="我的作品">
+        <button data-view="all" class="on" data-icon="library">作品画廊</button>
+        <button data-view="favorite" data-icon="star">星标收藏<span id="favCount" class="number" hidden></span></button>
+        <button data-view="basket" data-icon="basket">待清理<span id="basketCount" class="number" hidden></span></button>
+      </nav>
+      <div class="mast-actions">
+        <label class="search" data-icon="search" data-size="19"><input id="search" placeholder="搜索文件名、提示词、模型…" aria-label="搜索作品" autocomplete="off"><kbd>/</kbd><button id="clearSearch" data-icon="close" aria-label="清空搜索" hidden></button></label>
+        <button id="rescan" class="square outline" data-icon="refresh" title="重新扫描素材目录" aria-label="重新扫描素材目录"></button>
+        <button id="directories" class="outline directory" data-icon="addFolder"><span>素材目录</span></button>
+      </div>
+    </header>
+    <section class="toolbar" aria-label="筛选与排序">
+      <div id="kinds" class="segment">
+        <button data-kind="all" class="on">全部 <span id="total"></span></button>
+        <button data-kind="image" data-icon="image">图片 <span id="images"></span></button>
+        <button data-kind="video" data-icon="video">视频 <span id="videos"></span></button>
+      </div>
+      <i class="separator"></i>
+      <div id="filters"></div>
+      <button id="reset" class="quiet" title="重置筛选" hidden>重置</button>
+      <span class="space"></span>
+      <span id="result" class="subtext" hidden></span>
+      <button id="status" class="status" title="查看索引状态"><i></i><span>正在连接</span></button>
+      <div id="order"></div>
+      <button id="multiSelect" class="outline" data-icon="check" aria-pressed="false" aria-controls="wall" title="多选 · 拖动框选，Ctrl 增减，Shift 连选">多选</button>
+      <div id="modes" class="segment">
+        <button class="square on" data-mode="masonry" title="瀑布流" data-icon="masonry" aria-label="瀑布流"></button>
+        <button class="square" data-mode="grid" title="等高网格" data-icon="grid" aria-label="等高网格"></button>
+      </div>
+    </section>
+    <section id="basketHelp" hidden><span>待清理整理篮：可导出清单，或一键将全部标记作品移入 Windows 回收站（可随时还原）。</span><div class="basket-actions"><a href="/api/basket.txt" download class="outline" data-icon="download">导出清单</a><button id="deleteBasket" class="danger" data-icon="trash">全部移入回收站</button></div></section>
+    <main id="viewport" tabindex="-1" aria-label="画廊">
+      <div id="wall"></div>
+      <div id="marquee" aria-hidden="true" hidden></div>
+      <div id="empty" hidden><div id="emptyIcon"></div><h2></h2><p></p><button class="outline" id="emptyAction"></button></div>
+    </main>
+    <div id="selectionBar" role="group" aria-label="批量操作" hidden>
+      <strong id="selectedCount" role="status" aria-atomic="true"></strong>
+      <i class="separator"></i>
+      <button id="selectAll" title="全选当前结果 (Ctrl+A)">全选当前结果</button>
+      <button id="cancelSelection" aria-keyshortcuts="Escape">取消选择 <kbd>Esc</kbd></button>
+      <button id="copySelected" data-icon="copy" title="复制已选原件 (Ctrl+C)" aria-keyshortcuts="Control+C">复制文件 <kbd>Ctrl+C</kbd></button>
+      <button id="favoriteSelected" data-icon="star">批量收藏</button>
+      <button id="deleteSelected" class="danger" data-icon="trash" aria-keyshortcuts="Delete">移入回收站 <kbd>Delete</kbd></button>
+    </div>
+    <button id="toTop" data-icon="above" title="回到顶部" aria-label="回到顶部" hidden></button>
+  </div>
+  <dialog id="sources">
+    <header><h2 data-icon="folder" data-size="22">素材目录</h2><button data-close class="square" data-icon="close" aria-label="关闭"></button></header>
+    <p>递归读取本机图片和视频。索引、缩略图与标记仅保存在影院目录内。</p>
+    <div id="roots"></div>
+    <form id="addRoot"><label for="path">添加目录</label><div><input id="path" autocomplete="off" placeholder="粘贴完整路径，如 D:\作品\插画" required><button class="accent" data-icon="plus">添加</button></div></form>
+    <p id="pathError" role="alert" hidden></p>
+    <footer><span id="stats"></span><button class="outline" data-icon="refresh" id="scanAgain">重新扫描</button></footer>
+  </dialog>
+  <dialog id="cinema" aria-label="私人影院">
+    <header class="theater-top">
+      <div class="cinema-title"><button class="square" data-icon="back" data-size="23" id="exit" title="返回画廊 (Esc)" aria-label="返回画廊"></button><i class="separator"></i><strong id="filmName"></strong></div>
+      <div id="ordinal"></div>
+      <div class="theater-actions">
+        <button data-icon="spark" id="sendToStudio" class="studio-accent" title="一键送到创作工作台复刻（自动匹配角色、背景与种子）">送到工作台</button>
+        <button data-icon="addCard" id="saveBgCard" title="自动去掉人物，保存到工作台的背景样片卡片库">存背景卡</button>
+        <i class="separator" id="studioSep"></i>
+        <button data-icon="copy" id="copyFile" title="复制原件 (Ctrl+C)" aria-label="复制原件" aria-keyshortcuts="Control+C">复制</button>
+        <button data-icon="star" id="star" title="星标收藏 (F)">收藏</button>
+        <button data-icon="basket" id="review" title="标记或取消待清理 (B)">待清理</button>
+        <button data-icon="trash" id="trash" class="danger-ghost" title="移入回收站 (Delete)">删除</button>
+        <i class="separator"></i>
+        <button class="square" data-icon="full" id="full" title="全屏" aria-label="全屏"></button>
+        <button class="square on" data-icon="panel" id="infoToggle" title="作品信息 (I)" aria-label="切换作品信息"></button>
+        <button class="square" data-icon="close" data-size="22" id="close" title="退出影院 (Esc)" aria-label="退出影院"></button>
+      </div>
+    </header>
+    <div class="theater-main">
+      <section id="stage" aria-label="原始作品">
+        <div id="photograph"></div>
+        <button id="prev" class="turn" data-icon="left" data-size="25" aria-label="上一件" title="上一件 (←)"></button>
+        <button id="next" class="turn" data-icon="right" data-size="25" aria-label="下一件" title="下一件 (→)"></button>
+        <div id="rail" aria-label="相邻作品"></div>
+      </section>
+      <aside id="panel">
+        <div id="metadata"></div>
+        <footer><button id="reveal" data-icon="folder" class="outline">在资源管理器打开</button></footer>
+      </aside>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "id": "krea2-my1-turbo",
+  "model": "Krea2 Turbo",
+  "defaultSeed": 2089584026,
+  "api": {
+    "3": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Krea-2\\krea2_turbo_fp8_scaled.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "4": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Krea-2\\qwen3vl_4b_fp8_scaled.safetensors",
+        "type": "krea2",
+        "device": "default"
+      }
+    },
+    "5": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Qwen\\qwen_image_vae.safetensors"
+      }
+    },
+    "6": {
+      "class_type": "ModelSamplingAuraFlow",
+      "inputs": {
+        "model": [
+          "105",
+          0
+        ],
+        "shift": 3
+      }
+    },
+    "7": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "text": ""
+      }
+    },
+    "8": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "7",
+          0
+        ]
+      }
+    },
+    "9": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": 1080,
+        "height": 1920,
+        "batch_size": 1
+      }
+    },
+    "10": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": [
+          "6",
+          0
+        ],
+        "positive": [
+          "7",
+          0
+        ],
+        "negative": [
+          "8",
+          0
+        ],
+        "latent_image": [
+          "9",
+          0
+        ],
+        "seed": 2089584026,
+        "steps": 12,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "beta",
+        "denoise": 1
+      }
+    },
+    "11": {
+      "class_type": "VAEDecodeTiled",
+      "inputs": {
+        "samples": [
+          "10",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "tile_size": 320,
+        "overlap": 32,
+        "temporal_size": 64,
+        "temporal_overlap": 8
+      }
+    },
+    "18": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "11",
+          0
+        ],
+        "filename_prefix": "Krea2Share"
+      }
+    },
+    "100": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "lora_name": "light_c1-st2000",
+        "strength_model": 0.4
+      }
+    },
+    "101": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "model": [
+          "100",
+          0
+        ],
+        "lora_name": "Krea2Rella_c1-st8000",
+        "strength_model": 0.4
+      }
+    },
+    "102": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "model": [
+          "101",
+          0
+        ],
+        "lora_name": "KREA_MIDJ_1",
+        "strength_model": 0.5
+      }
+    },
+    "103": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "model": [
+          "102",
+          0
+        ],
+        "lora_name": "z3zz4-k2-4_c1-st5000",
+        "strength_model": 0.55
+      }
+    },
+    "104": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "model": [
+          "103",
+          0
+        ],
+        "lora_name": "si_(wooupp)_000001000",
+        "strength_model": 0.6
+      }
+    },
+    "105": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "model": [
+          "104",
+          0
+        ],
+        "lora_name": "Krea-2\\ai娘 V1.safetensors",
+        "strength_model": 0.8
+      }
+    }
+  }
+}

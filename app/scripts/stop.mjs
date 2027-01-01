@@ -1,0 +1,16 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {fileURLToPath} from 'node:url';
+const appRoot=path.dirname(path.dirname(fileURLToPath(import.meta.url))),base=path.dirname(appRoot);
+const preview=process.argv.includes('--preview');
+const root=path.resolve(process.env.KREA2_SHARE_DATA_DIR||(preview?path.join(base,'preview-data'):path.join(process.env.LOCALAPPDATA||os.homedir(),'Krea2ShareWorkbench','user-data')));
+const record=JSON.parse(await fs.readFile(path.join(root,'server-instance.json'),'utf8'));
+if(!Number.isInteger(record.port)||!Number.isInteger(record.pid)||typeof record.instanceId!=='string')throw new Error('No verified share instance record');
+const res=await fetch('http://127.0.0.1:'+record.port+'/health',{signal:AbortSignal.timeout(2000)});
+const h=await res.json();
+if(!h.ok||h.edition!=='krea2-share'||h.pid!==record.pid||h.instanceId!==record.instanceId)throw new Error('Refusing to stop an unidentified process');
+const status=await(await fetch('http://127.0.0.1:'+record.port+'/api/status',{signal:AbortSignal.timeout(4000)})).json();
+if(!Number.isInteger(status.ownRunning)||!Number.isInteger(status.ownPending)||status.ownRunning>0||status.ownPending>0)throw new Error('Share workbench has active jobs. Stop after generation completes.');
+process.kill(record.pid,'SIGTERM');
+console.log('Share workbench stopped; personal data is preserved.');

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Krea2 创作工作台 · 分享版</title>
+<link rel="icon" href="/app.ico">
+<link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+<div id="app" class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5zM20 17v11M14.5 22.5h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+      <div><div class="brand-title">生图工作台</div><div class="brand-sub">KREA2 · 分享版</div></div>
+      <span class="nav-pill">生图创作</span>
+    </div>
+    <div class="top-actions">
+      <div class="resource-metrics" title="本机系统与 ComfyUI 资源数据"><span><i class="dot good"></i> CPU <b id="metricCpu">—</b></span><span>RAM <b id="metricRam">—</b></span><span>显存 <b id="metricVram">—</b></span></div>
+      <button class="btn understated gallery-launch" id="galleryButton">▧ 夜幕作品画廊</button><button class="btn understated" id="appearanceButton">▧ 个性背景</button>
+      <button class="btn understated" id="updateButton"><span id="updateDot" class="dot neutral"></span>版本更新 <span id="versionLabel">—</span></button>
+      <button class="btn understated" id="settingsButton">⚙ <span>连接设置</span></button>
+      <button class="btn status" id="statusButton" title="查看 ComfyUI 连接状态"><span id="connectionDot" class="dot neutral"></span><span id="connectionText">正在连接…</span><span aria-hidden="true">⟳</span></button>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="leftpanel panel" aria-label="素材设置">
+      <div class="panel-heading"><h2>◫ 素材</h2><span class="tiny-label">卡片库</span></div>
+      <div class="sidebar-scroll">
+        <section class="material-card">
+          <div class="identity-row">
+            <div class="thumb-square" id="identityThumb"><span aria-hidden="true">▦</span></div>
+            <div class="identity-copy"><span class="eyebrow">主角身份</span><strong id="identityName">自由角色（不指定）</strong><span class="muted truncate" id="identityDesc">手动描写人物外观或选择预置角色</span></div>
+          </div>
+          <div class="row">
+            <button class="btn flex1" id="selectCharacter">▣ 选角色</button>
+            <button class="btn flex1" id="randomCharacter">◇ 单抽</button>
+          </div>
+          <div class="free-char-wrap" id="freeCharacterWrap">
+            <label class="small-label" for="freeCharacter">自由角色描述（可留空）</label>
+            <textarea id="freeCharacter" rows="3" placeholder="例如发色、眼睛、人物气质……"></textarea>
+          </div>
+        </section>
+        <section class="material-card sample-card">
+          <div class="section-head"><span>▣ 样片卡片</span><span class="count-pill" id="sampleCount">—</span></div>
+          <p class="hint">先选样片，再换主角。固定构图、背景和动作。</p>
+          <button class="btn card-button" id="selectVertical"><span>▧ 选竖屏样片</span><span id="verticalCount">— 套 →</span></button>
+          <button class="btn card-button" id="selectHorizontal"><span>▤ 选横屏样片</span><span id="horizontalCount">— 套 →</span></button>
+          <div class="selected-card hidden" id="selectedSample">
+            <div class="mini-image" id="sampleThumb"></div><div class="selected-copy"><strong id="sampleName"></strong><small id="sampleDesc"></small></div><button class="iconbtn" id="clearSample" title="退出样片" aria-label="退出样片">×</button>
+          </div>
+          <label class="checkline"><input type="checkbox" id="useSampleSeed" checked><span>沿用样片种子</span></label>
+          <button class="btn dashed full" id="saveSample">+ 存为样片卡</button>
+        </section>
+        <section class="material-card outfit-card">
+          <div class="section-head"><label for="dressToggle"><span>✧ 文字换装</span></label><label class="switch"><input id="dressToggle" type="checkbox" checked><span class="slider"></span></label></div>
+          <button class="btn card-button" id="selectOutfit"><span>✧ 选服装卡片</span><span id="outfitCount">— 套 →</span></button>
+          <div class="selected-card hidden" id="selectedOutfit"><div class="mini-image" id="outfitThumb"></div><div class="selected-copy"><strong id="outfitName"></strong><small id="outfitDesc"></small></div><button class="iconbtn" id="clearOutfit" title="取消服装" aria-label="取消服装">×</button></div>
+          <div class="row">
+            <button class="btn flex1" id="randomOutfit">◇ 随机换衣</button>
+            <button class="btn flex1" id="saveOutfit">+ 存衣</button>
+          </div>
+          <p class="hint">换装时保留选定样片的构图和场景。</p>
+        </section>
+        <section class="material-card compact-card" id="dropCard">
+          <div class="section-head">⌁ 自由添加背景卡片</div>
+          <p class="hint">将效果图从夜幕或文件夹拖入，保存为自己的样片。</p>
+          <button class="btn dashed full" id="importSample">+ 导入图片</button>
+          <input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp" hidden>
+        </section>
+      </div>
+      <div class="side-footer"><span class="local-lock">◈ 本地创作</span><span>数据只在本机</span></div>
+    </aside>
+    <section class="centerpanel">
+      <div class="modelbar">
+        <div class="model-select">
+          <span class="pill model-fixed">Krea2</span>
+          <span class="divider"></span>
+          <button class="style-pill" id="styleButton" aria-label="查看固定画风卡"><span class="style-avatar" id="styleAvatar"></span><span id="styleName">my1 柔光水彩厚涂</span><span aria-hidden="true">⌄</span></button>
+        </div>
+        <div class="top-tools">
+          <button class="btn" id="inpaintButton" title="局部重绘修手">✧ 局绘修手</button>
+          <button class="btn" id="copyImageButton" title="复制当前图片">▢ 复制图片</button>
+          <button class="btn" id="subtitleButton">▧ 加字幕</button>
+          <button class="btn" id="fullscreenButton" title="全屏查看图片" aria-label="全屏">⛶</button>
+          <button class="btn" id="compareButton">对比上一张</button>
+          <button class="btn" id="clearView">清空预览</button>
+        </div>
+      </div>
+      <div class="canvas panel" id="canvas">
+        <div class="canvas-glow"></div>
+        <div class="canvas-empty" id="canvasEmpty">
+          <div class="empty-preview" id="defaultPreview" aria-hidden="true"><span>✧</span></div>
+          <h1>让灵感成为画面</h1><p>选择角色、样片与服装，编辑提示词，再开始生成。</p>
+          <span class="preview-note">Krea2 Turbo · 柔光水彩厚涂</span>
+        </div>
+        <div class="canvas-image hidden" id="canvasImage">
+          <img id="mainImage" alt="当前预览">
+          <div class="compare-view hidden" id="compareView"><div><img id="comparePrevious" alt="上一张"><span>上一张</span></div><div><img id="compareCurrent" alt="当前图"><span>当前图</span></div></div>
+          <span id="previewBadge" class="canvas-badge">样片参考</span>
+        </div>
+        <div class="canvas-progress hidden" id="canvasProgress">
+          <span class="spinner"></span><strong id="progressTitle">正在等待生成</strong><small id="progressDesc">任务已提交给 ComfyUI。</small>
+          <progress id="jobProgress" max="100" value="0" class="hidden"></progress>
+          <div class="job-metrics"><span id="elapsedLabel">已用时 0 秒</span><span id="iterationLabel">速度 —</span><span id="remainingLabel">预计剩余 —</span></div>
+        </div>
+        <div class="canvas-actions hidden" id="canvasActions">
+          <button class="canvas-action" id="openDirectory"><span>📁</span>打开目录</button>
+        </div>
+        <div class="canvas-caption"><span id="canvasCaption">尚未生成 · 在下方编辑提示词</span><span id="canvasPager"></span></div>
+      </div>
+      <section class="editor panel">
+        <div class="editor-head"><h2 id="promptHeading">✧ 提示词 <span class="char-count" id="promptCount">0 字</span></h2><div class="row editor-actions"><button class="textbtn" id="recompose">重新配词</button><button class="textbtn" id="copyPrompt">复制</button></div></div>
+        <textarea id="prompt" spellcheck="false" placeholder="请选择样片、角色与服装，或者在此直接输入提示词……"></textarea>
+        <div class="editor-footer">
+          <div class="generation-controls">
+            <button class="pill base-pill" id="baseButton"><small>底模</small> <span id="baseLabel">Krea2 · Turbo</span> ⌄</button>
+            <button class="pill" id="loraButton">LoRA · <span id="loraCount">6</span> ⌄</button>
+            <button class="pill" id="ratioButton" title="设置画幅和尺寸"><small>规格</small> <span id="ratioLabel">9:16 · 1080×1920</span></button>
+            <button class="pill" id="seedButton"><small>种子 / 批量</small> <span id="batchLabel">1</span></button>
+            <button class="pill" id="advancedButton">更多设置 ⌄</button>
+          </div>
+          <button class="generate" id="generateButton"><span aria-hidden="true">✧</span> 生成 <kbd>Ctrl+Enter</kbd></button>
+        </div>
+      </section>
+    </section>
+    <aside class="rightpanel panel" aria-label="生成历史">
+      <div class="panel-heading"><h2>◷ 历史</h2><span id="historyCount">0</span></div>
+      <div class="history-tabs" role="tablist"><button class="tab active" data-filter="all">全部</button><button class="tab" data-filter="favorites">收藏</button><button class="tab" data-filter="failed">失败</button></div>
+      <div id="historyList" class="history-list"></div>
+      <div class="right-footer"><button class="btn full" id="refreshHistory">↻ 刷新历史</button></div>
+    </aside>
+  </main>
+</div>
+<div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
+<div class="modal-backdrop hidden" id="modalBackdrop">
+  <section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal-head"><div><h2 id="modalTitle"></h2><p id="modalSubtitle"></p></div><button class="iconbtn close-modal" id="closeModal" title="关闭" aria-label="关闭">×</button></header>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </section>
+</div>
+<script defer src="/studio.js"></script>
+</body>
+</html>

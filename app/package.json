@@ -1,0 +1,15 @@
+{
+  "name": "krea2-share-workbench",
+  "version": "0.3.1",
+  "private": true,
+  "description": "Local Krea2 Turbo image workbench share preview",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "launch": "node scripts/launch.mjs",
+    "check-models": "node scripts/check-models.mjs"
+  }
+}

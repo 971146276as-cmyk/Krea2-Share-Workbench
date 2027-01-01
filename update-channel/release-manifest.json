@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "type": "content",
+  "version": "0.3.1",
+  "notes": "首次公开版（当前完整卡片随安装包内置；本清单作为内容更新的版本起点）。",
+  "publishedAt": "2027-01-01T14:19:35.620Z",
+  "asset": {
+    "url": "content-0.3.1.json",
+    "size": 1219,
+    "sha256": "ecfd98c7ed55e2ec47df054dda0cb175fe3e843501aa9239aea2c88929673358"
+  },
+  "signature": "R/q6cVEyh1TG01UChV9GtdOM7lfTxm8VQ2LzNRkpW2JTuJadOjrEc+YPzd+P6BOPG6/C0gYSgjCR8nSYySF1CQ=="
+}

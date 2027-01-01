@@ -10,6 +10,16 @@ import { randomUUID, createHash } from 'node:crypto';
 import { HttpError, normalizeComfyUrl, limitedBuffer, fetchLocal, fetchLocalJson, loadLockedWorkflow, checkCompatibility, validateGeneration, buildGeneration, mergedCatalog, composePrompt, defaultRecipe, validateRecipe, recipeChoices, inpaintAvailability, validateInpaint, buildInpaint, INPAINT_PRESETS } from './lib/workflow.mjs';
 import { safeFile, imageType, decodeBase64Image, extractPrompt, LocalState, validateCard, cardsFor, within } from './lib/local-state.mjs';
 
+// Respect an explicitly configured Node environment proxy for the signed public update
+// channel, while keeping all ComfyUI / local gallery traffic on loopback.
+// Older Node releases may not expose this API; direct HTTPS remains available.
+if (typeof http.setGlobalProxyFromEnv === 'function' &&
+    (process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy)) {
+  const bypass=[process.env.NO_PROXY,process.env.no_proxy,'127.0.0.1','localhost','[::1]','::1'].filter(Boolean).join(',');
+  try { http.setGlobalProxyFromEnv({...process.env,NO_PROXY:bypass,no_proxy:bypass}); }
+  catch { console.warn('Update proxy settings could not be applied; local ComfyUI remains direct.'); }
+}
+
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const EDITION = 'krea2-share';
 const MAX_JSON = 2 * 1024 * 1024;

@@ -146,6 +146,7 @@ async function getBounded(u,limit,timeout){
 }
 function assertManifest(m,c,manifestUrl,allowLoopback){
   if(!m||m.schemaVersion!==1||m.type!=='content'||!VERSION.test(m.version||'')||typeof m.notes!=='string'||m.notes.length>6000||typeof m.signature!=='string'||m.signature.length>256||typeof m.publishedAt!=='string'||!Number.isFinite(Date.parse(m.publishedAt))||!m.asset||!HASH.test(m.asset.sha256||'')||!Number.isSafeInteger(m.asset.size)||m.asset.size<1||m.asset.size>MAX_PACK)throw new Error('Invalid release manifest');
+  if(m.skill!==undefined&&(!m.skill||!VERSION.test(m.skill.version||'')||typeof m.skill.notes!=='string'||m.skill.notes.length>2000))throw new Error('Invalid skill update notice');
   const unsigned={...m};delete unsigned.signature;
   if(!verify(null,Buffer.from(canonical(unsigned)),c.publisherPublicKey,Buffer.from(m.signature,'base64')))throw new Error('Release signature verification failed');
   const u=allowedURL(new URL(m.asset.url,manifestUrl).href,allowLoopback);
@@ -171,12 +172,20 @@ export function createUpdater({appRoot,dataRoot,allowLoopback=false}){
     const r=await release();const a=await active();
     return a&&versionCmp(a.version,r.version)>0?a.version:r.version;
   }
+  async function skillInfo(m,c){
+    const currentSkillVersion=(await release()).skillVersion;
+    const latest=m?.skill?.version;
+    if(!VERSION.test(currentSkillVersion||'')||!VERSION.test(latest||''))return {};
+    let skillUrl='';
+    try{const u=new URL(c.skillReleasePage);if(u.protocol==='https:'&&u.hostname==='github.com'&&!u.username&&!u.password&&!u.search&&!u.hash&&/^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/releases\/?$/.test(u.pathname))skillUrl=u.href}catch{}
+    return {currentSkillVersion,skillVersion:latest,skillAvailable:versionCmp(latest,currentSkillVersion)>0,skillUrl,skillNotes:m.skill.notes};
+  }
   async function check(force=false){
     const cur=await current(), c=await channel();
     if(c.schemaVersion!==1||!c.manifestUrl)return {configured:false,currentVersion:cur,available:false,reason:'尚未配置发布渠道'};
     if(typeof c.publisherPublicKey!=='string')throw new Error('Publisher public key missing');
     if(!force&&cachedManifest&&Date.now()-cachedAt<30000){
-      const m=cachedManifest;return {configured:true,currentVersion:cur,available:versionCmp(m.version,cur)>0,version:m.version,notes:m.notes,publishedAt:m.publishedAt};
+      const m=cachedManifest;return {configured:true,currentVersion:cur,available:versionCmp(m.version,cur)>0,version:m.version,notes:m.notes,publishedAt:m.publishedAt,...await skillInfo(m,c)};
     }
     if(!checking){
       checking=(async()=>{
@@ -189,7 +198,7 @@ export function createUpdater({appRoot,dataRoot,allowLoopback=false}){
     }
     await checking;
     const m=cachedManifest;
-    return {configured:true,currentVersion:cur,available:versionCmp(m.version,cur)>0,version:m.version,notes:m.notes,publishedAt:m.publishedAt};
+    return {configured:true,currentVersion:cur,available:versionCmp(m.version,cur)>0,version:m.version,notes:m.notes,publishedAt:m.publishedAt,...await skillInfo(m,c)};
   }
   async function install(version){
     if(installing)throw new Error('Another update is in progress');

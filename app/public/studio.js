@@ -14,6 +14,7 @@
   };
   const LOCAL_KEY='krea2-share-local-cards-v1';
   const VERSION_KEY='krea2-share-dismissed-update-v1';
+  const SKILL_VERSION_KEY='krea2-share-dismissed-skill-v1';
   const clean = v => typeof v==='string' ? v : '';
   const arr = v => Array.isArray(v) ? v : [];
   const textOf = v => typeof v === 'string' ? v : '';
@@ -697,7 +698,7 @@
     try {
       const r=await api('/api/update/check');state.update=r;
       $('versionLabel').textContent=r.currentVersion?'v'+r.currentVersion:'';
-      $('updateDot').className='dot '+(r.available?'warn':r.configured?'good':'neutral');
+      $('updateDot').className='dot '+((r.available||(r.skillAvailable&&r.skillVersion!==localStorage.getItem(SKILL_VERSION_KEY)))?'warn':r.configured?'good':'neutral');
       if(r.available){
         const version=clean(r.version||r.latestVersion||'');
         const ignored=localStorage.getItem(VERSION_KEY);
@@ -706,6 +707,7 @@
           toast('发现新版 '+version+'，点击「版本更新」查看。',false,8000);
         }
       }
+      if(r.skillAvailable&&r.skillVersion!==localStorage.getItem(SKILL_VERSION_KEY)&&state.lastSkillAnnounced!==r.skillVersion){state.lastSkillAnnounced=r.skillVersion; if(!interactive)toast('发现新版提示词 Skill '+r.skillVersion+'，点击「版本更新」查看。',false,8000);}
       if(interactive)renderUpdateModal();
     }catch(e){
       state.update={configured:false,error:e.message};$('updateDot').className='dot neutral';
@@ -717,6 +719,16 @@
     const form=el('div','form-stack');
     const current=clean(r.currentVersion)||$('versionLabel').textContent||'当前版本';
     form.append(el('div','info-box','当前版本：'+current));
+    if(r.currentSkillVersion){
+      const label=r.skillAvailable?'提示词 Skill 有新版本：'+clean(r.skillVersion):'本安装包内置提示词 Skill：'+clean(r.currentSkillVersion);
+      form.append(el('div','info-box',label+(r.skillNotes?'\n'+clean(r.skillNotes):'')));
+      if(r.skillAvailable){
+        form.append(el('p','hint','独立 Skill 需要您自行下载并合并；不会自动覆盖已编辑的个人 Skill。'));
+        if(r.skillUrl){const l=el('a','btn','查看 GitHub 最新 Skill');l.href=r.skillUrl;l.target='_blank';l.rel='noopener noreferrer';form.append(l)}
+        form.append(btn('暂不提醒此 Skill 版本',()=>{localStorage.setItem(SKILL_VERSION_KEY,r.skillVersion);closeModal();updateCheck()},'btn'));
+      }
+    }
+
     if(!r.configured&&!r.available){form.append(el('div','info-box warn','尚未配置发布渠道。您仍可使用当前分享版。'+(r.error?'\n'+r.error:'')))}
     else if(r.available){
       const version=clean(r.version||r.latestVersion);

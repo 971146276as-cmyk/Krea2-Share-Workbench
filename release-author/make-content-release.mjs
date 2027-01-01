@@ -34,6 +34,11 @@ const pack=Buffer.from(JSON.stringify({schemaVersion:1,version,catalog,assets}))
 if(pack.length>160*1024*1024)throw new Error('Content update too large');
 const filename='content-'+version+'.json';
 const manifest={schemaVersion:1,type:'content',version,notes,publishedAt:new Date().toISOString(),asset:{url:filename,size:pack.length,sha256:hash(pack)}};
+const skillVersion=process.env.KREA2_SKILL_VERSION,skillNotes=process.env.KREA2_SKILL_NOTES||'';
+if(skillVersion){
+ if(!/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(skillVersion)||skillNotes.length>2000)throw new Error('Invalid skill version notice');
+ manifest.skill={version:skillVersion,notes:skillNotes};
+}
 const signature=sign(null,Buffer.from(canonical(manifest)),key).toString('base64');
 await fs.mkdir(out,{recursive:true});
 await fs.writeFile(path.join(out,filename),pack,{flag:'wx'});

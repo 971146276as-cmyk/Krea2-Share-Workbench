@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
   "manifestUrl": "https://raw.githubusercontent.com/971146276as-cmyk/Krea2-Share-Workbench/main/update-channel/release-manifest.json",
-  "publisherPublicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAB0UmI9w2tPQPF0eSPKvnbum2E4Q7eKxcQM7ERzMB8Jw=\n-----END PUBLIC KEY-----\n"
+  "publisherPublicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAB0UmI9w2tPQPF0eSPKvnbum2E4Q7eKxcQM7ERzMB8Jw=\n-----END PUBLIC KEY-----\n",
+  "skillReleasePage": "https://github.com/971146276as-cmyk/Krea2-Share-Workbench/releases"
 }

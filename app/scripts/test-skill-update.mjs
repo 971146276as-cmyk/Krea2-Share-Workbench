@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { generateKeyPairSync,createHash,sign } from 'node:crypto';
+import { canonical,createUpdater } from '../lib/updater.mjs';
+const root=await fs.mkdtemp(path.join(os.tmpdir(),'krea2-skill-gate-'));
+const appRoot=path.join(root,'app'),dataRoot=path.join(root,'user-data');
+await fs.mkdir(appRoot,{recursive:true});await fs.mkdir(dataRoot);
+const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+const pack=Buffer.from('{}');
+const core={schemaVersion:1,type:'content',version:'0.3.1',notes:'Initial content',publishedAt:new Date().toISOString(),asset:{url:'pack.json',size:pack.length,sha256:createHash('sha256').update(pack).digest('hex')}};
+const signed=m=>({...m,signature:sign(null,Buffer.from(canonical(m)),privateKey).toString('base64')});
+let manifest=signed({...core,skill:{version:'1.2.0',notes:'New examples'}});
+let downloads=0;
+const upstream=http.createServer((req,res)=>{if(req.url==='/manifest.json'){res.setHeader('content-type','application/json');res.end(JSON.stringify(manifest))}else{downloads++;res.end(pack)}});
+await new Promise(resolve=>upstream.listen(0,'127.0.0.1',resolve));
+await fs.writeFile(path.join(appRoot,'release.json'),JSON.stringify({version:'0.3.1',skillVersion:'1.1.0'}));
+await fs.writeFile(path.join(appRoot,'channel.json'),JSON.stringify({schemaVersion:1,manifestUrl:'http://127.0.0.1:'+upstream.address().port+'/manifest.json',publisherPublicKey:publicKey.export({type:'spki',format:'pem'}),skillReleasePage:'https://github.com/example/repo/releases'}));
+const updater=createUpdater({appRoot,dataRoot,allowLoopback:true});
+const local=http.createServer((req,res)=>updater.handle(req,res,new URL(req.url,'http://localhost')));
+await new Promise(resolve=>local.listen(0,'127.0.0.1',resolve));
+const address='http://127.0.0.1:'+local.address().port+'/api/update/check?force=1';
+try{
+ let response=await fetch(address);assert.equal(response.status,200);
+ let j=await response.json();assert.equal(j.available,false);assert.equal(j.skillAvailable,true);assert.equal(j.skillVersion,'1.2.0');assert.equal(j.currentSkillVersion,'1.1.0');assert.equal(j.skillUrl,'https://github.com/example/repo/releases');assert.equal(downloads,0);assert.deepEqual(await fs.readdir(dataRoot),[]);
+ manifest=signed({...core,skill:{version:'1.1.0',notes:'Current'}});
+ j=await (await fetch(address)).json();assert.equal(j.skillAvailable,false);
+ manifest={...manifest,skill:{version:'2.0.0',notes:'tampered'}};
+ response=await fetch(address);assert.equal(response.status,400);
+ manifest=signed({...core,skill:{version:'bad',notes:'invalid'}});
+ response=await fetch(address);assert.equal(response.status,400);
+ assert.equal(downloads,0);assert.deepEqual(await fs.readdir(dataRoot),[]);
+ console.log('PASS: signed independent Skill notice, same-version content, no download or personal data changes, invalid/tampered rejected.');
+}finally{local.close();upstream.close();await fs.rm(root,{recursive:true,force:true})}

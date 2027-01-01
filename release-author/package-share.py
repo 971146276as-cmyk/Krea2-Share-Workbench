@@ -42,6 +42,8 @@ files=[
  'app/content/catalog.json','app/content/workflow.json','app/content/workflow-amd.json','app/content/workflow-nvidia.json','app/content/model-manifest.json',
  'app/desktop/DesktopHost.cs','app/desktop/DesktopHost.manifest','app/desktop/KreaDesktop.exe.config','app/desktop/build.ps1','app/desktop/README.md','app/desktop/sdk.json','app/desktop/KreaDesktop.exe','app/desktop/Microsoft.Web.WebView2.Core.dll','app/desktop/Microsoft.Web.WebView2.WinForms.dll','app/desktop/WebView2Loader.dll','app/desktop/vendor/WebView2-SDK-LICENSE.txt','app/desktop/vendor/WebView2-SDK-NOTICE.txt',
  *['app/addons/nightfall/'+n for n in ['package-lock.json','package.json','public/app.css','public/app.js','public/cinema.js','public/icons.js','public/index.html','public/layout.js','public/mark.svg','README.md','requirements-optional.txt','server.mjs','src/config.js','src/jobs.js','src/launch.js','src/library.js','src/main.js','src/server.js','src/stop.js','test/share.test.mjs','worker/graph.py','worker/media.py']],
+ 'README.md','LICENSE','THIRD-PARTY-NOTICES.md','docs/安装与使用教程.html','docs/使用教程.md','docs/Skill安装说明.md','Install-Nodes.cmd','nodes/install-nodes.ps1','nodes/README.md',
+ 'skills/krea2-my1-prompt/SKILL.md','skills/krea2-my1-prompt/references/prompt-format.md','skills/krea2-my1-prompt/references/composition.md','skills/krea2-my1-prompt/references/recipe.md',
  *sorted(asset_names)
 ]
 bad=[
